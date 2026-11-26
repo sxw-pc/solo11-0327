@@ -1,0 +1,20 @@
+[
+  {"id":"demo-01","action":"create_queue","args":{"queue":"mail","operator":"owner","visibility":4,"maximum":12,"attempts":2,"retry_delay":2}},
+  {"id":"demo-02","action":"bind_publisher","args":{"queue":"mail","operator":"owner","publisher":"send"}},
+  {"id":"demo-03","action":"grant_consumer","args":{"queue":"mail","operator":"owner","actor":"alex","grant":"consumer","can_dispose":true,"expires":100}},
+  {"id":"demo-04","action":"grant_inspection","args":{"queue":"mail","operator":"owner","actor":"alex","grant":"inspector","expires":100}},
+  {"id":"demo-05","action":"publish","args":{"queue":"mail","message":"m1","publisher":"send","body":{"content":"parcel"}}},
+  {"id":"demo-06","action":"offer","args":{"queue":"mail","actor":"alex","grant":"consumer"}},
+  {"id":"demo-07","action":"extend","args":{"queue":"mail","actor":"alex","grant":"consumer","receipt":"e20601a77536d1709ba78100d4303c35","revision":1,"until":8}},
+  {"id":"demo-08","action":"dispose","args":{"queue":"mail","actor":"alex","grant":"consumer","receipt":"e20601a77536d1709ba78100d4303c35","revision":1,"disposition":"complete"}},
+  {"id":"demo-09","action":"advance","args":{"tick":8}},
+  {"id":"demo-10","action":"offer","args":{"queue":"mail","actor":"alex","grant":"consumer"}},
+  {"id":"demo-11","action":"advance","args":{"tick":10}},
+  {"id":"demo-12","action":"offer","args":{"queue":"mail","actor":"alex","grant":"consumer"}},
+  {"id":"demo-13","action":"inspect","args":{"actor":"alex","grant":"inspector","receipt":"e20601a77536d1709ba78100d4303c35","inspection":"late"}},
+  {"id":"demo-14","action":"dispose","args":{"queue":"mail","actor":"alex","grant":"consumer","receipt":"e20601a77536d1709ba78100d4303c35","revision":2,"disposition":"complete"}},
+  {"id":"demo-15","action":"dispose","args":{"queue":"mail","actor":"alex","grant":"consumer","receipt":"591854ac3edc64340055ced6e72d691d","revision":1,"disposition":"reject"}},
+  {"id":"demo-16","action":"redrive","args":{"queue":"mail","operator":"owner","message":"m1","cycle":1}},
+  {"id":"demo-17","action":"offer","args":{"queue":"mail","actor":"alex","grant":"consumer"}},
+  {"id":"demo-18","action":"dispose","args":{"queue":"mail","actor":"alex","grant":"consumer","receipt":"b9c4fd40852f189e4ff909c1e561af0b","revision":1,"disposition":"complete"}}
+]
