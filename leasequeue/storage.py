@@ -1,6 +1,7 @@
 from contextlib import closing, contextmanager
 import hashlib
 import json
+import os
 from pathlib import Path
 import sqlite3
 
@@ -35,6 +36,47 @@ def canonical(value):
 
 def digest(value):
     return hashlib.sha256(canonical(value).encode()).hexdigest()
+
+
+def exchange_root(value):
+    require(isinstance(value, str) and bool(value.strip()), 'invalid_exchange')
+    root = Path(value).resolve()
+    require(all(part not in ('', '.', '..') for part in Path(value).parts), 'invalid_exchange')
+    return root
+
+
+def exchange_path(root, *parts):
+    root_resolved = Path(root).resolve()
+    target = root_resolved.joinpath(*parts).resolve()
+    require(target == root_resolved or root_resolved in target.parents, 'invalid_exchange_path')
+    require(all(part not in ('', '.', '..') for part in parts), 'invalid_exchange_path')
+    return target
+
+
+def write_json_file(path, payload):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + '.tmp')
+    with open(temporary, 'w', encoding='utf-8') as handle:
+        handle.write(canonical(payload))
+    os.replace(temporary, path)
+    return path
+
+
+def read_json_file(path):
+    with open(path, encoding='utf-8') as handle:
+        return json.load(handle)
+
+
+def write_inbox_file(path, body):
+    # A consumer received-file holds only the message body: no queue name, receipt or attempt number.
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + '.tmp')
+    with open(temporary, 'wb') as handle:
+        handle.write(canonical(body).encode('utf-8'))
+    os.replace(temporary, path)
+    return path
 
 
 @contextmanager

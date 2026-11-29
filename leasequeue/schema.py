@@ -10,6 +10,12 @@ PROJECTIONS = (
     'inspections',
     'dispositions',
     'quarantines',
+    'delegations',
+    'delegation_items',
+    'delegation_intents',
+    'delegation_attempts',
+    'dispatch_evidence',
+    'receipt_exchanges',
 )
 
 SCHEMA = '''
@@ -78,6 +84,36 @@ CREATE TABLE IF NOT EXISTS quarantines (
  queue TEXT NOT NULL, message TEXT NOT NULL, cycle INTEGER NOT NULL, reason TEXT NOT NULL,
  receipt TEXT REFERENCES attempts(receipt), quarantined_at INTEGER NOT NULL, released_at INTEGER,
  PRIMARY KEY(queue,message,cycle), FOREIGN KEY(queue,message) REFERENCES messages(queue,message)
+);
+CREATE TABLE IF NOT EXISTS delegations (
+ delegation TEXT PRIMARY KEY, queue TEXT NOT NULL, branch TEXT NOT NULL,
+ exchange TEXT NOT NULL, issued_at INTEGER NOT NULL, status TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS delegation_items (
+ delegation TEXT NOT NULL, queue TEXT NOT NULL, message TEXT NOT NULL, cycle INTEGER NOT NULL,
+ contract TEXT NOT NULL, next_attempt INTEGER NOT NULL, status TEXT NOT NULL,
+ PRIMARY KEY(delegation,queue,message)
+);
+CREATE TABLE IF NOT EXISTS delegation_intents (
+ delegation TEXT NOT NULL, queue TEXT NOT NULL, message TEXT NOT NULL, cycle INTEGER NOT NULL,
+ registered_at INTEGER NOT NULL,
+ PRIMARY KEY(delegation,queue,message,cycle)
+);
+CREATE TABLE IF NOT EXISTS delegation_attempts (
+ receipt TEXT PRIMARY KEY, delegation TEXT NOT NULL, queue TEXT NOT NULL, message TEXT NOT NULL,
+ branch TEXT NOT NULL, consumer TEXT NOT NULL, grant_id TEXT NOT NULL, cycle INTEGER NOT NULL,
+ number INTEGER NOT NULL, offered_at INTEGER NOT NULL, expires_at INTEGER NOT NULL,
+ state TEXT NOT NULL, closed_at INTEGER, UNIQUE(queue,message,cycle,number)
+);
+CREATE TABLE IF NOT EXISTS dispatch_evidence (
+ receipt TEXT PRIMARY KEY, delegation TEXT NOT NULL, queue TEXT NOT NULL, message TEXT NOT NULL,
+ cycle INTEGER NOT NULL, number INTEGER NOT NULL, body_digest TEXT NOT NULL,
+ inbox_path TEXT NOT NULL, offered_at INTEGER NOT NULL, expires_at INTEGER NOT NULL,
+ imported_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS receipt_exchanges (
+ receipt TEXT PRIMARY KEY, queue TEXT NOT NULL, message TEXT NOT NULL, disposition TEXT NOT NULL,
+ decided_at INTEGER NOT NULL, recorded_at INTEGER NOT NULL
 );
 
 '''
