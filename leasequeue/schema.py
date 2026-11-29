@@ -10,6 +10,8 @@ PROJECTIONS = (
     'inspections',
     'dispositions',
     'quarantines',
+    'shared_renewals',
+    'lease_settlements',
 )
 
 SCHEMA = '''
@@ -31,7 +33,7 @@ INSERT OR IGNORE INTO virtual_clock VALUES (1,0);
 CREATE TABLE IF NOT EXISTS queues (
  name TEXT PRIMARY KEY, operator TEXT NOT NULL, initial_visibility INTEGER NOT NULL,
  max_visibility INTEGER NOT NULL, max_attempts INTEGER NOT NULL, retry_delay INTEGER NOT NULL,
- paused INTEGER NOT NULL DEFAULT 0
+ paused INTEGER NOT NULL DEFAULT 0, renewal_credit INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS publisher_bindings (
  queue TEXT REFERENCES queues(name), publisher TEXT NOT NULL, enabled INTEGER NOT NULL,
@@ -78,6 +80,17 @@ CREATE TABLE IF NOT EXISTS quarantines (
  queue TEXT NOT NULL, message TEXT NOT NULL, cycle INTEGER NOT NULL, reason TEXT NOT NULL,
  receipt TEXT REFERENCES attempts(receipt), quarantined_at INTEGER NOT NULL, released_at INTEGER,
  PRIMARY KEY(queue,message,cycle), FOREIGN KEY(queue,message) REFERENCES messages(queue,message)
+);
+CREATE TABLE IF NOT EXISTS shared_renewals (
+ renewal TEXT PRIMARY KEY, queue TEXT NOT NULL, message TEXT NOT NULL, receipt TEXT NOT NULL,
+ cycle INTEGER NOT NULL, number INTEGER NOT NULL, revision INTEGER NOT NULL,
+ old_deadline INTEGER NOT NULL, new_deadline INTEGER NOT NULL, extra INTEGER NOT NULL,
+ source TEXT NOT NULL, decided_at INTEGER NOT NULL, state TEXT NOT NULL, returned_at INTEGER
+);
+CREATE TABLE IF NOT EXISTS lease_settlements (
+ receipt TEXT PRIMARY KEY, queue TEXT NOT NULL, message TEXT NOT NULL, renewal TEXT,
+ disposition TEXT NOT NULL, revision INTEGER NOT NULL, effective INTEGER NOT NULL,
+ recorded_at INTEGER NOT NULL
 );
 
 '''

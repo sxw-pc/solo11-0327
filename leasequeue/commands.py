@@ -12,9 +12,11 @@ HANDLERS = {
     'revoke_grant': authority.revoke,
     'offer': delivery.offer,
     'extend': delivery.extend,
+    'import_renewal': delivery.import_renewal,
     'advance': delivery.advance,
     'inspect': settlement.inspect,
     'dispose': settlement.dispose,
+    'import_settlement': settlement.import_settlement,
     'redrive': settlement.redrive,
 }
 

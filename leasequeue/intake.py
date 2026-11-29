@@ -21,8 +21,9 @@ def create(db, args):
     maximum = integer(args.get('maximum'), 'maximum', initial)
     attempts = integer(args.get('attempts'), 'attempts', 1, 128)
     delay = integer(args.get('retry_delay', 0), 'retry_delay')
+    credit = integer(args.get('renewal_credit', 0), 'renewal_credit')
     require(one(db, 'SELECT 1 FROM queues WHERE name=?', (name,)) is None, 'queue_exists')
-    db.execute('INSERT INTO queues VALUES (?,?,?,?,?,?,0)', (name, operator, initial, maximum, attempts, delay))
+    db.execute('INSERT INTO queues VALUES (?,?,?,?,?,?,0,?)', (name, operator, initial, maximum, attempts, delay, credit))
     return {'status': 'queue_created', 'queue': name}
 
 
